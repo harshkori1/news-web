@@ -25,7 +25,7 @@ jobs:
         run: npm ci
 
       - name: Check JavaScript syntax
-        run: find src -name '*.js' -exec node --check {} \;
+        run: find src -name '*.js' -print0 | xargs -0 -r -n 1 node --check
 
   frontend-check:
     runs-on: ubuntu-latest
@@ -59,3 +59,47 @@ jobs:
 
       - name: Build frontend image
         run: docker build -t news-frontend:ci ./news-frontend-react/news-frontend
+
+  integration-test:
+    needs: docker-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Create test environment
+        run: |
+          cp news-backend-express/news-backend/.env.example news-backend-express/news-backend/.env
+
+      - name: Create database volume
+        run: docker volume create news-mongo-data
+
+      - name: Start application
+        run: docker compose up -d --build
+
+      - name: Test backend API
+        run: |
+          curl --fail --retry 15 --retry-delay 3 --retry-connrefused http://localhost:5001/api/health
+
+      - name: Test database
+        run: |
+          docker compose exec -T mongo mongosh --eval 'db.runCommand({ping:1})'
+
+      - name: Test frontend
+        run: curl --fail http://localhost:8080
+
+      - name: Test CORS
+        run: |
+          curl -fsS -D - -o /dev/null \
+            -H "Origin: http://localhost:8080" \
+            http://localhost:5001/api/health |
+            grep -i "access-control-allow-origin: http://localhost:8080"
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down
