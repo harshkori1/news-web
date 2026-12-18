@@ -108,3 +108,44 @@ jobs:
       - name: Stop containers
         if: always()
         run: docker compose down
+
+  publish-images:
+    needs: integration-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build backend image
+        run: |
+          docker build \
+            --label org.opencontainers.image.source=https://github.com/harshkori1/news-web \
+            -t ghcr.io/harshkori1/news-backend:latest \
+            -t ghcr.io/harshkori1/news-backend:${{ github.sha }} \
+            ./news-backend-express/news-backend
+
+      - name: Build frontend image
+        run: |
+          docker build \
+            --label org.opencontainers.image.source=https://github.com/harshkori1/news-web \
+            -t ghcr.io/harshkori1/news-frontend:latest \
+            -t ghcr.io/harshkori1/news-frontend:${{ github.sha }} \
+            ./news-frontend-react/news-frontend
+
+      - name: Push backend images
+        run: docker push --all-tags ghcr.io/harshkori1/news-backend
+
+      - name: Push frontend images
+        run: docker push --all-tags ghcr.io/harshkori1/news-frontend
