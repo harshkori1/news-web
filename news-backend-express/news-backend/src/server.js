@@ -33,4 +33,3 @@ app.listen(port, () => console.log(`API running on http://localhost:${port}`));
 const run = () => refreshAll().then((r) => console.log('News refreshed', r)).catch(console.error);
 run();
 cron.schedule(process.env.REFRESH_CRON || '*/15 * * * *', run);
-const number = ;
