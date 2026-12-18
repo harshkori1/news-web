@@ -144,8 +144,14 @@ jobs:
             -t ghcr.io/harshkori1/news-frontend:${{ github.sha }} \
             ./news-frontend-react/news-frontend
 
-      - name: Push backend images
-        run: docker push --all-tags ghcr.io/harshkori1/news-backend
+      - name: Push backend latest
+        run: docker push ghcr.io/harshkori1/news-backend:latest
 
-      - name: Push frontend images
-        run: docker push --all-tags ghcr.io/harshkori1/news-frontend
+      - name: Push backend commit version
+        run: docker push ghcr.io/harshkori1/news-backend:${{ github.sha }}
+
+      - name: Push frontend latest
+        run: docker push ghcr.io/harshkori1/news-frontend:latest
+
+      - name: Push frontend commit version
+        run: docker push ghcr.io/harshkori1/news-frontend:${{ github.sha }}
