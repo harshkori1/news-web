@@ -19,7 +19,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: '22'
+          node-version: "22"
 
       - name: Install dependencies
         run: npm ci
@@ -39,7 +39,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: '22'
+          node-version: "22"
 
       - name: Install dependencies
         run: npm ci
@@ -80,7 +80,12 @@ jobs:
 
       - name: Test backend API
         run: |
-          curl --fail --retry 15 --retry-delay 3 --retry-connrefused http://localhost:5001/api/health
+          curl --fail --show-error \
+            --retry 20 \
+            --retry-all-errors \
+            --retry-delay 3 \
+            --max-time 5 \
+            http://localhost:5001/api/health
 
       - name: Test database
         run: |
