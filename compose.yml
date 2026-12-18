@@ -1,0 +1,37 @@
+services:
+  mongo:
+    image: mongo:7
+    volumes:
+      - news-mongo-data:/data/db
+    restart: unless-stopped
+
+  backend:
+    build: ./news-backend-express/news-backend
+    image: news-backend:v1
+    env_file:
+      - ./news-backend-express/news-backend/.env
+    environment:
+      PORT: 5000
+      MONGODB_URI: mongodb://mongo:27017/dispatch
+      CORS_ORIGIN: http://localhost:8080
+    ports:
+      - "127.0.0.1:5001:5000"
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./news-frontend-react/news-frontend
+      args:
+        VITE_API_URL: http://localhost:5001
+    image: news-frontend:v1
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  news-mongo-data:
+    external: true
