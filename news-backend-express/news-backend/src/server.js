@@ -13,6 +13,16 @@ const app = express();
 app.use(helmet());
 app.use(cors({ origin: (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean) }));
 app.use(express.json());
+if (process.env.VERCEL) {
+  app.use(async (req, res, next) => {
+    try {
+      await connectDB(process.env.MONGODB_URI);
+      next();
+    } catch (err) {
+      next(err);
+    }
+  });
+}
 app.use(morgan('tiny'));
 app.use('/api', rateLimit({ windowMs: 60_000, limit: 120 }));
 
@@ -25,11 +35,25 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Something went wrong' });
 });
 
-const port = process.env.PORT || 5000;
+if (!process.env.VERCEL) {
+  const port = process.env.PORT || 5000;
 
-await connectDB(process.env.MONGODB_URI);
-app.listen(port, () => console.log(`API running on http://localhost:${port}`));
+  await connectDB(process.env.MONGODB_URI);
 
-const run = () => refreshAll().then((r) => console.log('News refreshed', r)).catch(console.error);
-run();
-cron.schedule(process.env.REFRESH_CRON || '*/15 * * * *', run);
+  app.listen(port, () => {
+    console.log(`API running on http://localhost:${port}`);
+  });
+
+  const run = () => refreshAll()
+    .then(r => console.log('News refreshed', r))
+    .catch(console.error);
+
+  run();
+
+  cron.schedule(
+    process.env.REFRESH_CRON || '*/15 * * * *',
+    run
+  );
+}
+
+export default app;
