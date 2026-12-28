@@ -124,7 +124,7 @@ export default function App() {
   const [apiStatus, setApiStatus] = useState('Connecting...');
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL}/api/health`)
+    fetch(`${import.meta.env.VITE_API_URL || ''}/api/health`)
       .then(res => {
         if (!res.ok) throw new Error('API failed');
         return res.json();

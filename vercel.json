@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "news-backend": {
+      "root": "news-backend-express/news-backend",
+      "framework": "express",
+      "entrypoint": "src/server.js"
+    },
+    "news-frontend": {
+      "root": "news-frontend-react/news-frontend",
+      "framework": "vite"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "news-backend"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "news-frontend"
+      }
+    }
+  ]
+}
