@@ -10,6 +10,7 @@ import articlesRouter from './routes/articles.js';
 import { refreshAll } from './services/newsService.js';
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors({ origin: (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean) }));
 app.use(express.json());
