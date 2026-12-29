@@ -1,3 +1,4 @@
+
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
@@ -23,6 +24,12 @@
       "destination": {
         "service": "news-frontend"
       }
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron-refresh",
+      "schedule": "0 0 * * *"
     }
   ]
 }
