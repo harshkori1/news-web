@@ -1,3 +1,4 @@
+
 name: MERN CI Pipeline
 
 on:
@@ -88,8 +89,7 @@ jobs:
             http://localhost:5001/api/health
 
       - name: Test database
-        run: |
-          docker compose exec -T mongo mongosh --eval 'db.runCommand({ping:1})'
+        run: docker compose exec -T mongo mongosh --eval 'db.runCommand({ping:1})'
 
       - name: Test frontend
         run: curl --fail http://localhost:8080
@@ -155,3 +155,32 @@ jobs:
 
       - name: Push frontend commit version
         run: docker push ghcr.io/harshkori1/news-frontend:${{ github.sha }}
+
+  deploy-vercel:
+    needs: integration-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel production settings
+        run: vercel pull --yes --environment=production
+
+      - name: Build production
+        run: vercel build --prod
+
+      - name: Deploy to Vercel
+        run: vercel deploy --prebuilt --prod --verify-path / --verify-path /api/health
