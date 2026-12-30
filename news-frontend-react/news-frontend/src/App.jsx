@@ -170,8 +170,7 @@ export default function App() {
       </div>
 
       <footer className="footer">
-        © {new Date().getFullYear()} Dispatch. CI/CD Test Project.
-      </footer>
+        © {new Date().getFullYear()} Dispatch. CI/CD Test Project — Deployment Test #1.      </footer>
     </>
   );
 }
