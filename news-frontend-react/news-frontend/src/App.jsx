@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Link,
   NavLink,
@@ -30,8 +30,8 @@ function timeAgo(date) {
   return `${days} day${days > 1 ? 's' : ''} ago`;
 }
 
-async function fetchJSON(url) {
-  const response = await fetch(url);
+async function fetchJSON(url, options = {}) {
+  const response = await fetch(url, options);
 
   if (!response.ok) {
     throw new Error(`Request failed: ${response.status}`);
@@ -437,6 +437,7 @@ function Article() {
 
 export default function App() {
   const [query, setQuery] = useState('');
+
   const [categories, setCategories] = useState([
     'India',
     'World',
@@ -456,7 +457,9 @@ export default function App() {
       try {
         await fetchJSON(`${API}/api/health`);
 
-        if (active) setApiStatus('Backend connected');
+        if (active) {
+          setApiStatus('Backend connected');
+        }
 
         const result = await fetchJSON(`${API}/api/categories`);
 
@@ -464,7 +467,9 @@ export default function App() {
           setCategories(result);
         }
       } catch {
-        if (active) setApiStatus('Backend disconnected');
+        if (active) {
+          setApiStatus('Backend disconnected');
+        }
       }
     }
 
@@ -475,11 +480,6 @@ export default function App() {
     };
   }, []);
 
-  const statusColor = useMemo(
-    () => apiStatus === 'Backend connected' ? 'green' : 'red',
-    [apiStatus]
-  );
-
   return (
     <>
       <Header
@@ -487,13 +487,6 @@ export default function App() {
         setQuery={setQuery}
         categories={categories}
       />
-
-      <p style={{
-        textAlign: 'center',
-        color: statusColor
-      }}>
-        {apiStatus}
-      </p>
 
       <div className="page">
         <Routes>
@@ -523,10 +516,30 @@ export default function App() {
         </Routes>
       </div>
 
+      <div
+        title={apiStatus}
+        aria-label={apiStatus}
+        style={{
+          position: 'fixed',
+          bottom: '16px',
+          right: '16px',
+          width: '12px',
+          height: '12px',
+          borderRadius: '50%',
+          backgroundColor:
+            apiStatus === 'Backend connected'
+              ? '#22c55e'
+              : apiStatus === 'Connecting...'
+                ? '#eab308'
+                : '#ef4444',
+          boxShadow: '0 0 6px rgba(0,0,0,0.25)',
+          zIndex: 9999
+        }}
+      />
+
       <footer className="footer">
         © {new Date().getFullYear()} Dispatch. Powered by live news API.
       </footer>
     </>
   );
 }
-
