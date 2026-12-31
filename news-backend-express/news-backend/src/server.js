@@ -14,7 +14,7 @@ app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors({ origin: (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean) }));
 app.use(express.json());
-if (process.env.VERCEL) {
+if (process.env.VERCEL && process.env.NODE_ENV !== 'test') {
   app.use(async (req, res, next) => {
     try {
       await connectDB(process.env.MONGODB_URI);
@@ -36,7 +36,7 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Something went wrong' });
 });
 
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
   const port = process.env.PORT || 5000;
 
   await connectDB(process.env.MONGODB_URI);
