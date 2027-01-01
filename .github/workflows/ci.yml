@@ -52,6 +52,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run frontend automated tests
+        run: npm test
+
       - name: Build React application
         run: npm run build
 
@@ -79,7 +82,6 @@ jobs:
       - name: Create test environment
         run: |
           printf "ADMIN_KEY=ci-test-key\nCRON_SECRET=ci-test-secret\n" > news-backend-express/news-backend/.env
-
 
       - name: Create database volume
         run: docker volume create news-mongo-data
