@@ -78,7 +78,8 @@ jobs:
 
       - name: Create test environment
         run: |
-          cp news-backend-express/news-backend/.env.example news-backend-express/news-backend/.env
+          printf "ADMIN_KEY=ci-test-key\nCRON_SECRET=ci-test-secret\n" > news-backend-express/news-backend/.env
+
 
       - name: Create database volume
         run: docker volume create news-mongo-data
