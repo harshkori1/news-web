@@ -5,3 +5,9 @@ node_modules/
 dist/
 coverage/
 *.log
+# Playwright generated files
+playwright-report/
+test-results/
+# Playwright generated files
+playwright-report/
+test-results/
